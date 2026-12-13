@@ -504,10 +504,9 @@ export async function analyzeKeybox(xmlText, trustData, now = new Date()) {
         });
         keyOut.chain.checks.push(...timeChecks);
         if (timeChecks.some(c => c.status === "fail")) keyOut.status = worse(keyOut.status, "fail");
-        const expiredRoot = timeChecks.find(c => c.status === "warn");
-        if (expiredRoot) {
+        if (timeChecks.some(c => c.status === "warn")) {
           keyOut.status = worse(keyOut.status, "warn");
-          keyOut.warnings.push(expiredRoot.message);
+          keyOut.warnings.push("Chain contains expired certificate(s), but verifiers may ignore that.");
         }
 
         let chainValid = true;
